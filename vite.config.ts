@@ -102,33 +102,33 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (
-            id.includes('react-dom') ||
-            id.includes('react-router-dom') ||
-            /node_modules[\\/]react[\\/]/.test(id)
-          ) {
+          const modulePath = id.replace(/\\/g, '/');
+          // Match exact package directories. Loose substring checks used to put
+          // @radix-ui/react-dom into vendor-react, which made vendor-react import
+          // vendor-radix while vendor-radix imported React back: a circular chunk
+          // graph that throws "useLayoutEffect of undefined" on some hosts.
+          const inPackage = (...names: string[]) =>
+            names.some((name) => modulePath.includes(`/node_modules/${name}/`));
+
+          if (inPackage('react', 'react-dom', 'react-router', 'react-router-dom', 'scheduler')) {
             return 'vendor-react';
           }
-          if (
-            id.includes('@tanstack/react-query') ||
-            id.includes('zustand') ||
-            id.includes('idb')
-          ) {
+          if (inPackage('@tanstack/react-query', 'zustand', 'idb')) {
             return 'vendor-state';
           }
-          if (id.includes('i18next') || id.includes('react-i18next')) {
+          if (inPackage('i18next', 'react-i18next')) {
             return 'vendor-i18n';
           }
-          if (id.includes('@radix-ui/')) {
+          if (inPackage('@radix-ui')) {
             return 'vendor-radix';
           }
-          if (id.includes('framer-motion')) {
+          if (inPackage('framer-motion')) {
             return 'vendor-motion';
           }
-          if (id.includes('@supabase/')) {
+          if (inPackage('@supabase')) {
             return 'vendor-supabase';
           }
-          if (id.includes('qrcode')) {
+          if (inPackage('qrcode')) {
             return 'vendor-qr';
           }
           return undefined;
