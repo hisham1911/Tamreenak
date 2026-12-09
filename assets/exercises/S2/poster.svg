@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="S2 Pectoral Stretch, Push Against Wall">
+  <rect width="320" height="220" rx="16" fill="#F4F6F9" />
+  <line x1="264" y1="24" x2="264" y2="190" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round" />
+  <line x1="205.5" y1="106.0" x2="205.5" y2="144.0" stroke="#64748B" stroke-width="10" stroke-linecap="round" />
+  <line x1="205.5" y1="144.0" x2="205.5" y2="182.0" stroke="#64748B" stroke-width="9" stroke-linecap="round" />
+  <line x1="205.5" y1="182.0" x2="218.5" y2="182.0" stroke="#475569" stroke-width="8" stroke-linecap="round" />
+  <line x1="216.0" y1="59.0" x2="237.8" y2="62.1" stroke="#64748B" stroke-width="8.5" stroke-linecap="round" />
+  <line x1="237.8" y1="62.1" x2="254.3" y2="50.9" stroke="#64748B" stroke-width="7.5" stroke-linecap="round" />
+  <line x1="204.0" y1="106.0" x2="207.3" y2="90.3" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
+  <line x1="207.3" y1="90.3" x2="214.0" y2="59.0" stroke="#1D5FD6" stroke-width="21" stroke-linecap="round" />
+  <line x1="202.5" y1="106.0" x2="202.5" y2="144.0" stroke="#1E293B" stroke-width="10" stroke-linecap="round" />
+  <line x1="202.5" y1="144.0" x2="202.5" y2="182.0" stroke="#334155" stroke-width="9" stroke-linecap="round" />
+  <line x1="202.5" y1="182.0" x2="215.5" y2="182.0" stroke="#334155" stroke-width="8" stroke-linecap="round" />
+  <line x1="212.0" y1="59.0" x2="233.8" y2="62.1" stroke="#1D5FD6" stroke-width="8.5" stroke-linecap="round" />
+  <line x1="233.8" y1="62.1" x2="250.3" y2="50.9" stroke="#334155" stroke-width="7.5" stroke-linecap="round" />
+  <line x1="214.0" y1="59.0" x2="216.1" y2="49.3" stroke="#334155" stroke-width="7" stroke-linecap="round" />
+  <circle cx="218.0" cy="40.1" r="11" fill="#334155" />
+</svg>

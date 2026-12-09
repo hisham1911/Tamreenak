@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "Tamreenak — Clinic Dashboard",
+    "shortName": "Tamreenak Clinic"
+  },
+  "nav": {
+    "patients": "Patients",
+    "plans": "Plans & Templates",
+    "library": "Exercise Library",
+    "inbox": "Inbox",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "title": "Doctor Sign-in",
+    "subtitle": "Sign in to prescribe home rehab programs and review patient adherence.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "demoLogin": "Quick Demo — Demo Doctor",
+    "error": "Invalid email or password."
+  },
+  "settings": {
+    "title": "Doctor & Clinic Settings",
+    "subtitle": "Your display name and clinic name appear live in the patient app.",
+    "displayName": "Doctor Display Name",
+    "clinicName": "Clinic Name",
+    "whatsapp": "WhatsApp Number",
+    "locale": "Dashboard Language",
+    "saved": "Settings saved and synced to the patient app."
+  },
+  "patients": {
+    "title": "Patients",
+    "add": "Add Patient",
+    "name": "Name",
+    "notes": "Clinical Notes",
+    "whatsapp": "WhatsApp",
+    "createInvite": "Create Patient & Invite Link"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back"
+  }
+}

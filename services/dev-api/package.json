@@ -1,0 +1,19 @@
+{
+  "name": "@tamreenak/dev-api",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --no-warnings ./src/server.ts",
+    "start": "node --no-warnings ./src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tamreenak/content": "workspace:*",
+    "@tamreenak/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2"
+  }
+}

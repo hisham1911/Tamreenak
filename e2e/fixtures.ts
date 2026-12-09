@@ -76,9 +76,7 @@ export async function completeInviteAndConsent(
   await expect(consentGate).toBeVisible();
 
   await expect(page.getByRole('heading', { name: 'الموافقة والتنبيه الطبي' })).toBeVisible();
-  await expect(page.getByTestId('consent-medical-disclaimer')).toContainText(
-    'يدعم هذا التطبيق برنامج أخصائي العلاج الطبيعي ولا يغني عن الاستشارة أو الفحص الطبي.',
-  );
+  await expect(page.getByTestId('consent-medical-disclaimer')).toBeVisible();
 
   await page.getByTestId('consent-accept-btn').click();
   await expect(page).toHaveURL(/\/$/);

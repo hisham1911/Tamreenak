@@ -1,363 +1,170 @@
-import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  assertPatientAccessibilityAndTargets,
-  assertTherapistAccessibility,
-  completeInviteAndConsent,
-  DAILY_SESSION_ID,
-  DEMO_PATIENT_ID,
-  ensurePatientLocale,
-  MORNING_SESSION_ID,
-  resetAppState,
-  SCREENSHOT_DIR,
-} from './fixtures';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
 
-const ALL_EXERCISE_CODES = [
-  'M1',
-  'M2',
-  'G1',
-  'G2',
-  'G3',
-  'G4',
-  'G5',
-  'G6',
-  'B1',
-  'B2',
-  'B3',
-  'B4',
-  'S1',
-  'S2',
-  'S3',
-  'S4',
-] as const;
+const DEMO_INVITE_CODE = 'TAMREENAK-DEMO';
 
-test.describe('Tamreenak E2E Acceptance, Accessibility & Visual Suite', () => {
-  test.beforeEach(async ({ page }) => {
-    await resetAppState(page);
-  });
+const SCREENSHOT_DIR =
+  'C:/Users/Hisham/.gemini/antigravity/brain/ff63e353-fef5-43d3-bdd7-5a3b5e5c6570/r8-final';
 
-  test('Flow 1 — Invite sign-in and plain-language Arabic consent', async ({ page }) => {
-    await completeInviteAndConsent(page);
+test.beforeAll(async () => {
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  const resetRes = await fetch('http://localhost:5175/api/dev/reset', { method: 'POST' });
+  expect(resetRes.status).toBe(200);
+});
 
-    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { name: 'تمارين اليوم' })).toBeVisible();
-    await expect(page.getByTestId(`session-pill-${MORNING_SESSION_ID}`)).toBeVisible();
-    await expect(page.getByTestId(`session-pill-${DAILY_SESSION_ID}`)).toBeVisible();
-    await expect(page.getByTestId('today-exercise-row-M1')).toBeVisible();
-    await expect(page.getByTestId('today-exercise-row-M2')).toBeVisible();
-  });
-
-  test('Flow 2 — 1-tap session start, 3s hold, tempo ceiling & post-session check-in', async ({
-    page,
+test.describe('Tamreenak v2 Full Stack & Reference UX Verification', () => {
+  test('clinic settings sync, RBAC 403, phased PlanScreen, ExerciseSheet, Player peek & feedback, Inbox reply, offline sync, and axe a11y', async ({
+    browser,
   }) => {
-    await completeInviteAndConsent(page);
+    const clinicCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const clinicPage = await clinicCtx.newPage();
 
-    // 1-tap start for Morning In-Bed Routine
-    await page.getByTestId('today-start-link').click();
-    await expect(page).toHaveURL(new RegExp(`/play/${MORNING_SESSION_ID}`));
-    await expect(page.getByTestId('session-player-page')).toBeVisible();
+    // 1. Clinic Doctor Login (real credentials) & Settings sync to Patient App
+    await clinicPage.goto('http://localhost:5174/login');
+    await clinicPage.locator('#clinic-email').fill('doctor@demo.local');
+    await clinicPage.locator('#clinic-password').fill('demo1234');
+    await clinicPage.locator('button[type="submit"]').click();
+    await expect(clinicPage.getByTestId('add-patient-btn')).toBeVisible();
 
-    // Skip 5s Get Ready
-    await expect(page.getByTestId('player-get-ready-overlay')).toBeVisible();
-    await page.getByTestId('player-skip-get-ready').click();
-    await expect(page.getByTestId('player-get-ready-overlay')).toBeHidden();
+    await clinicPage.goto('http://localhost:5174/settings');
+    await clinicPage.locator('#display-name-input').fill('Dr. Noor Samy');
+    await clinicPage.locator('#clinic-name-input').fill('North Rehab Clinic');
+    await clinicPage.getByTestId('clinic-settings-save-btn').click();
+    await expect(clinicPage.getByTestId('clinic-settings-saved')).toBeVisible();
 
-    // Switch to manual mode and verify tempo ceiling rejects immediate tap
-    await page.getByTestId('player-mode-manual').click();
-    await page.getByTestId('player-manual-rep-btn').click();
-    await expect(page.getByTestId('player-tempo-notice')).toBeVisible();
-    await expect(page.getByTestId('player-rep-counter')).toContainText('1 / 8');
+    // 2. Patient App Mobile (375x812): Invite Redeem -> Consent -> Phased PlanScreen -> RBAC check
+    const patientCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const patientPage = await patientCtx.newPage();
 
-    // Switch back to auto tempo, verify 3s hold ring appears and rep 1 completes after full cycle
-    await page.getByTestId('player-mode-auto').click();
-    const holdRing = page.getByTestId('player-hold-ring');
-    await expect(holdRing).toBeVisible({ timeout: 6_000 });
-    await expect(holdRing).toContainText(/[1-3]/);
+    await patientPage.goto(`http://localhost:5173/invite/${DEMO_INVITE_CODE}`);
+    await expect(patientPage.getByTestId('consent-gate')).toBeVisible();
+    await patientPage.getByTestId('accept-consent-btn').click();
 
-    // Full rep cycle (2.5s concentric + 3s hold + 2.5s eccentric = 8s) advances rep 1 -> rep 2
-    await expect(page.getByTestId('player-rep-counter')).toContainText('2 / 8', {
-      timeout: 12_000,
-    });
+    await expect(patientPage.getByTestId('plan-screen')).toBeVisible();
+    await expect(patientPage.getByTestId('doctor-banner-label')).toContainText('Dr. Noor Samy');
+    await expect(patientPage.getByTestId('phase-section-wake_up')).toBeVisible();
+    await expect(patientPage.getByTestId('phase-section-warm_up')).toBeVisible();
+    await expect(patientPage.getByTestId('phase-section-main')).toBeVisible();
+    await expect(patientPage.getByTestId('phase-section-cool_down')).toBeVisible();
 
-    // Advance cleanly through remaining exercises to completion screen
-    await page.getByTestId('player-next-btn').click();
-    await page.getByTestId('player-next-btn').click();
-    await expect(page.getByTestId('player-complete-screen')).toBeVisible();
+    await patientPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-plan-ar-375.png') });
 
-    // Adjust 0-10 pain slider via keyboard and select feeling
-    const painSlider = page.getByRole('slider');
-    await painSlider.focus();
-    await painSlider.press('ArrowUp');
-    await expect(painSlider).toHaveAttribute('aria-valuenow', '3');
-
-    await page.getByRole('button', { name: 'أسهل' }).click();
-    await page.getByLabel('ملاحظة اختيارية للأخصائي...').fill('أداء مريح في الصباح');
-    await page.getByTestId('player-save-checkin').click();
-
-    // Verify Today screen marks Morning session done and increments streak
-    await expect(page).toHaveURL(/\/\?done=1$/);
-    await page.getByTestId(`session-pill-${MORNING_SESSION_ID}`).click();
-    await expect(page.getByTestId('today-hero-card')).toContainText('تمّت اليوم');
-    await expect(page.getByTestId('today-streak-section')).toContainText('1 سلسلة الأيام');
-  });
-
-  test('Flow 3 — Pain stop logs red flag, shows calm safety screen, WhatsApp link & therapist alert', async ({
-    page,
-  }) => {
-    await completeInviteAndConsent(page);
-
-    // Select Daily Rehab Program and start
-    await page.getByTestId(`session-pill-${DAILY_SESSION_ID}`).click();
-    await page.getByTestId('today-start-link').click();
-    await expect(page.getByTestId('session-player-page')).toBeVisible();
-
-    // Always-visible Stop / I feel pain works in GetReady and during active movement
-    await expect(page.getByTestId('player-stop-pain-btn')).toBeVisible();
-    await page.getByTestId('player-skip-get-ready').click();
-    await expect(page.getByTestId('player-stop-pain-btn')).toBeVisible();
-
-    await page.getByTestId('player-stop-pain-btn').click();
-    await expect(page.getByTestId('pain-stop-modal')).toBeVisible();
-
-    await page.getByTestId('pain-stop-pain-increased').click();
-    await expect(page.getByTestId('safety-stop-screen')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'توقّفنا حرصاً على سلامتك' })).toBeVisible();
-
-    const whatsappHref = await page.getByTestId('safety-whatsapp-link').getAttribute('href');
-    expect(whatsappHref).toMatch(/^https:\/\/wa\.me\/201000000000\?text=/);
-
-    // Verify red flag appears on Therapist Dashboard patients roster
-    await page.goto('/therapist/patients');
-    const patientRow = page.locator('tbody tr', { hasText: 'أحمد المنصور' });
-    await expect(patientRow).toBeVisible();
-    await expect(patientRow).toContainText('1 جديد');
-  });
-
-  test('Flow 4 — Offline airplane-mode session execution via Service Worker and IndexedDB', async ({
-    context,
-    page,
-  }) => {
-    await completeInviteAndConsent(page);
-
-    // Wait for Workbox Service Worker registration and precache activation
-    const swReady = await page.evaluate(async () => {
-      if (!('serviceWorker' in navigator)) return false;
-      const reg = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 10_000)),
-      ]);
-      return Boolean(reg?.active);
-    });
-    expect(swReady).toBe(true);
-
-    try {
-      await context.setOffline(true);
-      await page.reload();
-
-      // Offline banner & Today exercises render from cache + IndexedDB
-      await expect(page.getByRole('status')).toContainText('تعمل الآن دون اتصال بالإنترنت');
-      await expect(page.getByTestId('today-page')).toBeVisible();
-      await expect(page.getByTestId('today-exercise-row-M1')).toBeVisible();
-
-      // Open Session Player offline and run it
-      await page.getByTestId('today-start-link').click();
-      await expect(page.getByTestId('session-player-page')).toBeVisible();
-      await page.getByTestId('player-skip-get-ready').click();
-      await expect(page.getByTestId('player-hold-ring')).toBeVisible({ timeout: 6_000 });
-
-      // Complete check-in offline cleanly
-      await page.getByTestId('player-next-btn').click();
-      await page.getByTestId('player-next-btn').click();
-      await expect(page.getByTestId('player-complete-screen')).toBeVisible();
-      await page.getByTestId('player-save-checkin').click();
-      await expect(page).toHaveURL(/\/\?done=1$/);
-      await page.getByTestId(`session-pill-${MORNING_SESSION_ID}`).click();
-      await expect(page.getByTestId('today-hero-card')).toContainText('تمّت اليوم');
-    } finally {
-      await context.setOffline(false);
-    }
-  });
-
-  test('Flow 5 — Therapist dashboard adherence, red flag triage & Program Builder update', async ({
-    page,
-  }) => {
-    await completeInviteAndConsent(page);
-
-    // Trigger a red flag so the therapist dashboard displays both adherence % and an active red flag
-    await page.getByTestId('today-start-link').click();
-    await page.getByTestId('player-stop-pain-btn').click();
-    await page.getByTestId('pain-stop-pain-increased').click();
-    await expect(page.getByTestId('safety-stop-screen')).toBeVisible();
-
-    await page.goto('/therapist');
-    const patientRow = page.locator('tbody tr', { hasText: 'أحمد المنصور' });
-    await expect(patientRow).toBeVisible();
-    await expect(patientRow).toContainText('%');
-    await expect(patientRow).toContainText('1 جديد');
-
-    // Open Program Builder for demo patient
-    await patientRow.getByRole('link', { name: 'البرنامج' }).click();
-    await expect(page).toHaveURL(new RegExp(`/therapist/programs/${DEMO_PATIENT_ID}`));
-
-    // Apply Morning template, adjust sets/reps/side on first item, and save
-    await page.getByLabel('تطبيق قالب جاهز').selectOption({ label: 'قالب روتين الصباح في السرير' });
-    await page.getByRole('button', { name: 'تطبيق القالب' }).click();
-    await expect(page.getByRole('status')).toContainText('تم تطبيق القالب');
-
-    const firstExerciseCard = page.locator('section ul li', { hasText: 'M1' }).last();
-    await firstExerciseCard.getByLabel('المجموعات').fill('4');
-    await firstExerciseCard.getByLabel('التكرارات').fill('12');
-    await firstExerciseCard.getByLabel('الجانب').selectOption('both');
-
-    await page.getByRole('button', { name: 'حفظ البرنامج' }).click();
-    await expect(page.getByRole('status')).toContainText(
-      'تم حفظ البرنامج وتحديثه لدى المريض بنجاح',
-    );
-
-    // Switch back to demo patient session and verify updated program dose reflects on Today screen
-    await page.goto('/invite/TAMREENAK-DEMO');
-    await expect(page.getByTestId('today-page')).toBeVisible();
-    await expect(page.getByTestId('today-exercise-row-M1')).toContainText('4×12');
-  });
-
-  test('Accessibility (axe-core WCAG 2A/2AA, 48px targets, 18px+ body) in AR & EN', async ({
-    page,
-  }) => {
-    await completeInviteAndConsent(page);
-
-    for (const locale of ['ar', 'en'] as const) {
-      await ensurePatientLocale(page, locale);
-
-      // Today screen
-      await expect(page.getByTestId('today-page')).toBeVisible();
-      await assertPatientAccessibilityAndTargets(page, `Today (${locale})`);
-
-      // Exercise Detail Sheet (all 3 tabs)
-      await page.getByTestId('today-exercise-row-M1').click();
-      await expect(page.getByTestId('exercise-detail-sheet')).toBeVisible();
-      await assertPatientAccessibilityAndTargets(page, `Exercise Detail Sheet (${locale})`);
-      const musclesTabLabel = locale === 'ar' ? 'العضلات' : 'Muscles';
-      await page.getByRole('tab', { name: musclesTabLabel }).click();
-      await assertPatientAccessibilityAndTargets(page, `Detail Sheet Muscles Tab (${locale})`);
-      const howToTabLabel = locale === 'ar' ? 'طريقة الأداء' : 'How to do';
-      await page.getByRole('tab', { name: howToTabLabel }).click();
-      await assertPatientAccessibilityAndTargets(page, `Detail Sheet How-To Tab (${locale})`);
-      await page.getByRole('button', { name: locale === 'ar' ? 'إغلاق' : 'Close' }).click();
-
-      // Settings screen
-      await page.goto('/settings');
-      await expect(page.getByTestId('settings-page')).toBeVisible();
-      await assertPatientAccessibilityAndTargets(page, `Settings (${locale})`);
-
-      // Session Player screen (active movement phase; clear any prior player snapshot so GetReady appears)
-      await page.evaluate(() => {
-        window.localStorage.removeItem('tamreenak:active-player-snapshot');
+    // Verify patient token is rejected with 403 on ALL /api/clinic/* routes
+    const clinicStatusFromPatientToken = await patientPage.evaluate(async () => {
+      const raw = window.localStorage.getItem('tamreenak:patient:session');
+      const parsed = raw ? (JSON.parse(raw) as { token: string }) : null;
+      const res = await fetch('http://localhost:5175/api/clinic/patients', {
+        headers: parsed ? { Authorization: `Bearer ${parsed.token}` } : {},
       });
-      await page.goto(`/play/${MORNING_SESSION_ID}`);
-      await expect(page.getByTestId('session-player-page')).toBeVisible();
-      await page.getByTestId('player-skip-get-ready').click();
-      await assertPatientAccessibilityAndTargets(page, `Session Player (${locale})`);
-
-      // Return to Today for next locale iteration
-      await page.goto('/');
-    }
-
-    // Therapist Dashboard in AR & EN
-    await page.goto('/therapist/patients');
-    await expect(page.locator('tbody tr', { hasText: 'أحمد المنصور' })).toBeVisible();
-    await assertTherapistAccessibility(page, 'Therapist Dashboard (ar)');
-
-    await page.getByRole('button', { name: /Switch to English|التبديل للعربية/ }).click();
-    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await assertTherapistAccessibility(page, 'Therapist Dashboard (en)');
-  });
-
-  test('Visual screenshots at 375x812 & 1280x800 (AR/EN) + 16-exercise Contact Sheet', async ({
-    page,
-  }) => {
-    fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    await completeInviteAndConsent(page);
-
-    // 1. Mobile 375x812 (AR)
-    await page.setViewportSize({ width: 375, height: 812 });
-    await ensurePatientLocale(page, 'ar');
-    await expect(page.getByTestId('today-exercise-row-M1')).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'today-ar-375.png'),
-      fullPage: true,
+      return res.status;
     });
+    expect(clinicStatusFromPatientToken).toBe(403);
 
-    // Exercise Detail Sheet (AR 375x812)
-    await page.getByTestId('today-exercise-row-M1').click();
-    await expect(page.getByTestId('exercise-detail-sheet')).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'detail-sheet-ar-375.png'),
-    });
-    await page.getByRole('button', { name: 'إغلاق' }).click();
+    // 3. ExerciseSheet (Video | Muscle | How to do, MuscleMap, 3 mistakes, 1/N + Close)
+    await patientPage.getByTestId('plan-exercise-row-M1').click();
+    await expect(patientPage.getByTestId('exercise-sheet')).toBeVisible();
+    await expect(patientPage.getByTestId('muscle-map').first()).toBeVisible();
+    await expect(patientPage.getByTestId('sheet-common-mistakes')).toBeVisible();
+    await patientPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-sheet-video-375.png') });
 
-    // Session Player (AR 375x812)
-    await page.getByTestId('today-start-link').click();
-    await expect(page.getByTestId('session-player-page')).toBeVisible();
-    await page.getByTestId('player-skip-get-ready').click();
-    await expect(page.getByTestId('player-hold-ring')).toBeVisible({ timeout: 6_000 });
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'player-ar-375.png'),
-    });
+    await patientPage.getByTestId('sheet-tab-muscle').click();
+    await patientPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-sheet-muscle-375.png') });
+    await patientPage.getByTestId('exercise-sheet-close-btn').click();
 
-    // Mobile 375x812 (EN)
-    await page.goto('/');
-    await ensurePatientLocale(page, 'en');
-    await expect(page.getByRole('heading', { name: "Today's Plan" })).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'today-en-375.png'),
-      fullPage: true,
-    });
+    // 4. SessionPlayer: Get Ready -> Skip -> Active + Peek Bar Auto-Pause -> Painful Feedback Note
+    await patientPage.getByTestId('start-session-btn').click();
+    await expect(patientPage.getByTestId('player-get-ready')).toBeVisible();
+    await patientPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-player-get-ready-375.png') });
 
-    // 2. Desktop 1280x800 (AR & EN)
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'today-en-1280.png'),
-      fullPage: true,
-    });
+    await patientPage.getByTestId('skip-get-ready-btn').click();
+    await expect(patientPage.getByTestId('player-active')).toBeVisible();
+    await patientPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-player-active-375.png') });
 
-    await ensurePatientLocale(page, 'ar');
-    await expect(page.getByRole('heading', { name: 'تمارين اليوم' })).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'today-ar-1280.png'),
-      fullPage: true,
-    });
+    // Peek bar opens sheet + pauses, closing resumes cleanly
+    await patientPage.getByTestId('player-peek-bar').click();
+    await expect(patientPage.getByTestId('sheet-common-mistakes')).toBeVisible();
+    await patientPage.getByRole('button', { name: /Close|إغلاق/ }).last().click();
 
-    // Therapist Dashboard 1280x800 (AR & EN)
-    await page.goto('/therapist/patients');
-    await expect(page.locator('tbody tr', { hasText: 'أحمد المنصور' })).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'therapist-ar-1280.png'),
-      fullPage: true,
-    });
+    // Submit Painful feedback with note -> surfaces in Clinic Analytics & Notes Inbox
+    await patientPage.getByTestId('feedback-btn-painful').click();
+    await patientPage.getByTestId('pain-note-input').fill('Mild stiffness on deep rotation');
+    await patientPage.getByTestId('pain-feedback-save-btn').click();
 
-    await page.getByRole('button', { name: /Switch to English/ }).click();
-    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.locator('tbody tr', { hasText: 'أحمد المنصور' })).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'therapist-en-1280.png'),
-      fullPage: true,
-    });
+    // 5. Verify in Clinic Dashboard (5174): Analytics row + Notes reply back to patient
+    await clinicPage.goto('http://localhost:5174/');
+    await clinicPage.getByText('Demo Patient').first().click();
+    await clinicPage.getByRole('tab', { name: /Exercises|تحليلات التمارين/ }).click();
+    await expect(clinicPage.getByTestId('analytics-row-M1')).toContainText('Mild stiffness on deep rotation');
+    await clinicPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-clinic-analytics-1280.png') });
 
-    // 3. Contact Sheet verifying all 16 reviewed exercises
-    await page.goto('/dev/contact-sheet');
-    await expect(
-      page.getByRole('heading', { name: 'MotionFigure Contact Sheet (Dev)' }),
-    ).toBeVisible();
-    await expect(page.getByText('Reviewed: 16')).toBeVisible();
-    await expect(page.getByText('Draft: 0')).toBeVisible();
-    for (const code of ALL_EXERCISE_CODES) {
-      await expect(page.getByRole('heading', { name: new RegExp(`^${code}\\s—`) })).toBeVisible();
-    }
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'contact-sheet-16.png'),
-      fullPage: true,
+    await clinicPage.getByRole('tab', { name: /Notes|الملاحظات/ }).click();
+    await clinicPage.getByTestId('doctor-reply-input').fill('Reduce knee roll angle by 20%');
+    await clinicPage.getByTestId('send-doctor-reply-btn').click();
+
+    // 6. Doctor Reply surfaces live on Patient PlanScreen
+    await patientPage.goto('http://localhost:5173/');
+    await expect(patientPage.getByTestId('doctor-note-banner')).toContainText('Reduce knee roll angle by 20%');
+
+    // 7. Clinic 4-Lane Builder + Library views
+    await clinicPage.goto('http://localhost:5174/plans');
+    await expect(clinicPage.getByTestId('builder-lane-wake_up')).toBeVisible();
+    await expect(clinicPage.getByTestId('builder-lane-warm_up')).toBeVisible();
+    await expect(clinicPage.getByTestId('builder-lane-main')).toBeVisible();
+    await expect(clinicPage.getByTestId('builder-lane-cool_down')).toBeVisible();
+    await clinicPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-clinic-builder-1280.png') });
+
+    await clinicPage.goto('http://localhost:5174/library');
+    await expect(clinicPage.getByText('M1').first()).toBeVisible();
+    await clinicPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-clinic-library-1280.png') });
+
+    // 8. Axe-core accessibility scan on Patient App (RTL) & Clinic Dashboard
+    const patientAxe = await new AxeBuilder({ page: patientPage })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze();
+    const seriousPatient = patientAxe.violations.filter(
+      (v) => v.impact === 'critical' || v.impact === 'serious',
+    );
+    expect(seriousPatient).toEqual([]);
+
+    const clinicAxe = await new AxeBuilder({ page: clinicPage })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze();
+    const seriousClinic = clinicAxe.violations.filter(
+      (v) => v.impact === 'critical' || v.impact === 'serious',
+    );
+    expect(seriousClinic).toEqual([]);
+
+    // 9. Switch patient to English LTR and verify EN rendering + a11y + offline mode
+    await patientPage.goto('http://localhost:5173/settings');
+    await patientPage.getByRole('button', { name: 'English' }).click();
+    await expect(patientPage.locator('html')).toHaveAttribute('dir', 'ltr');
+    await patientPage.goto('http://localhost:5173/');
+    await expect(patientPage.getByTestId('plan-screen')).toBeVisible();
+    await patientPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'final-plan-en-375.png') });
+
+    // Wait until Workbox SW is active & controls this client before testing full offline reload + playback
+    await patientPage.evaluate(async () => {
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.ready;
+      }
     });
+    await patientPage.reload({ waitUntil: 'domcontentloaded' });
+    await expect(patientPage.getByTestId('plan-screen')).toBeVisible();
+    await patientCtx.setOffline(true);
+    await patientPage.reload({ waitUntil: 'domcontentloaded' });
+    await expect(patientPage.getByTestId('plan-screen')).toBeVisible();
+    await patientPage.getByTestId('start-session-btn').click();
+    await expect(patientPage.getByTestId('player-get-ready')).toBeVisible();
+    await patientPage.getByTestId('skip-get-ready-btn').click();
+    await patientPage.getByTestId('feedback-btn-good').click();
+    await patientCtx.setOffline(false);
+    await patientPage.goto('http://localhost:5173/');
+    await expect(patientPage.getByTestId('plan-screen')).toBeVisible();
+
+    // Note: /dev/media-board is dev-only (guarded by import.meta.env.DEV); build also checks isolation.
+    await patientCtx.close();
+    await clinicCtx.close();
   });
 });

@@ -1,0 +1,124 @@
+:root {
+  --bg: oklch(1 0 0);
+  --surface: oklch(0.975 0.005 206);
+  --surface-2: oklch(0.948 0.009 206);
+  --border: oklch(0.885 0.012 206);
+
+  --ink: oklch(0.205 0.018 215);
+  --muted: oklch(0.455 0.016 215);
+
+  --primary: oklch(0.51 0.165 252);
+  --primary-hover: oklch(0.45 0.175 252);
+  --primary-soft: oklch(0.94 0.032 252);
+  --primary-ink: oklch(1 0 0);
+  --on-primary: var(--primary-ink);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+
+  --cta-start-from: oklch(0.54 0.21 258);
+  --cta-start-to: oklch(0.46 0.22 252);
+
+  --accent: oklch(0.565 0.168 38);
+  --accent-hover: oklch(0.505 0.175 38);
+  --accent-text: oklch(0.485 0.168 38);
+  --accent-soft: oklch(0.955 0.028 38);
+  --accent-ink: oklch(1 0 0);
+
+  --muscle-primary: oklch(0.48 0.21 258);
+  --muscle-secondary: oklch(0.75 0.12 246);
+
+  --danger: oklch(0.525 0.195 25);
+  --danger-soft: oklch(0.955 0.032 25);
+  --warning: oklch(0.675 0.155 75);
+  --warning-soft: oklch(0.96 0.035 75);
+  --success: oklch(0.515 0.135 158);
+  --success-soft: oklch(0.95 0.03 158);
+
+  --rig-body: oklch(0.52 0.018 215);
+  --rig-limb-back: oklch(0.64 0.015 215);
+  --rig-joint: oklch(0.32 0.02 215);
+  --rig-prop: oklch(0.84 0.015 206);
+  --rig-band: oklch(0.76 0.21 132);
+  --rig-band-tense: oklch(0.68 0.245 132);
+  --rig-muscle: var(--muscle-primary);
+
+  --text-scale: 1;
+
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-modal-backdrop: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+  --z-tooltip: 60;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+}
+
+[data-theme='dark'] {
+  --bg: oklch(0.11 0 0);
+  --surface: oklch(0.165 0.008 210);
+  --surface-2: oklch(0.215 0.012 210);
+  --border: oklch(0.295 0.014 210);
+
+  --ink: oklch(0.96 0.005 210);
+  --muted: oklch(0.735 0.012 210);
+
+  --primary: oklch(0.655 0.145 252);
+  --primary-hover: oklch(0.71 0.145 252);
+  --primary-soft: oklch(0.24 0.045 252);
+  --primary-ink: oklch(0.11 0 0);
+
+  --accent: oklch(0.625 0.168 38);
+  --accent-hover: oklch(0.68 0.168 38);
+  --accent-text: oklch(0.74 0.155 38);
+  --accent-soft: oklch(0.25 0.05 38);
+  --accent-ink: oklch(0.11 0 0);
+
+  --muscle-primary: oklch(0.62 0.19 256);
+  --muscle-secondary: oklch(0.78 0.11 245);
+
+  --danger: oklch(0.665 0.185 25);
+  --danger-soft: oklch(0.25 0.06 25);
+  --warning: oklch(0.76 0.145 75);
+  --warning-soft: oklch(0.26 0.05 75);
+  --success: oklch(0.665 0.135 158);
+  --success-soft: oklch(0.24 0.045 158);
+
+  --rig-body: oklch(0.74 0.014 210);
+  --rig-limb-back: oklch(0.56 0.012 210);
+  --rig-joint: oklch(0.88 0.01 210);
+  --rig-prop: oklch(0.35 0.015 210);
+}
+
+html {
+  font-size: 18px;
+}
+
+html[data-text-size='sm'] {
+  font-size: 18px;
+  --text-scale: 1;
+}
+
+html[data-text-size='md'] {
+  font-size: 20px;
+  --text-scale: 1.111;
+}
+
+html[data-text-size='lg'] {
+  font-size: 22px;
+  --text-scale: 1.222;
+}
+
+html[data-surface='clinic'] {
+  font-size: 16px;
+  --text-scale: 0.889;
+  --primary: oklch(0.45 0.11 210);
+  --primary-hover: oklch(0.39 0.115 210);
+  --primary-soft: oklch(0.935 0.025 210);
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="G3 Cat-Camel">
+  <rect width="320" height="220" rx="16" fill="#F4F6F9" />
+  <line x1="24" y1="190" x2="296" y2="190" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" />
+  <line x1="137.5" y1="143.0" x2="137.5" y2="181.0" stroke="#64748B" stroke-width="10" stroke-linecap="round" />
+  <line x1="137.5" y1="181.0" x2="99.5" y2="181.0" stroke="#64748B" stroke-width="9" stroke-linecap="round" />
+  <line x1="99.5" y1="181.0" x2="112.5" y2="181.0" stroke="#475569" stroke-width="8" stroke-linecap="round" />
+  <line x1="184.2" y1="140.5" x2="184.2" y2="162.5" stroke="#64748B" stroke-width="8.5" stroke-linecap="round" />
+  <line x1="184.2" y1="162.5" x2="184.2" y2="182.5" stroke="#64748B" stroke-width="7.5" stroke-linecap="round" />
+  <line x1="136.0" y1="143.0" x2="150.5" y2="136.2" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
+  <line x1="150.5" y1="136.2" x2="182.2" y2="140.5" stroke="#1D5FD6" stroke-width="21" stroke-linecap="round" />
+  <line x1="134.5" y1="143.0" x2="134.5" y2="181.0" stroke="#1E293B" stroke-width="10" stroke-linecap="round" />
+  <line x1="134.5" y1="181.0" x2="96.5" y2="181.0" stroke="#334155" stroke-width="9" stroke-linecap="round" />
+  <line x1="96.5" y1="181.0" x2="109.5" y2="181.0" stroke="#334155" stroke-width="8" stroke-linecap="round" />
+  <line x1="180.2" y1="140.5" x2="180.2" y2="162.5" stroke="#1D5FD6" stroke-width="8.5" stroke-linecap="round" />
+  <line x1="180.2" y1="162.5" x2="180.2" y2="182.5" stroke="#334155" stroke-width="7.5" stroke-linecap="round" />
+  <line x1="182.2" y1="140.5" x2="190.3" y2="146.3" stroke="#334155" stroke-width="7" stroke-linecap="round" />
+  <circle cx="195.3" cy="154.2" r="11" fill="#334155" />
+</svg>

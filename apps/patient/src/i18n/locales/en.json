@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "Tamreenak",
+    "subtitle": "Your Daily Home Rehab Plan",
+    "medicalDisclaimer": "This guided program supports your prescribed home exercises. Stop immediately if you notice increasing pain, numbness, or tingling.",
+    "offlineBanner": "You are offline — your exercises still run locally and logs will sync automatically when you reconnect."
+  },
+  "nav": {
+    "mainLabel": "Main navigation",
+    "today": "My Plan",
+    "progress": "Progress",
+    "settings": "Settings"
+  },
+  "auth": {
+    "inviteTitle": "Welcome to Tamreenak",
+    "inviteSubtitle": "Enter the invite code sent by your doctor to open your home exercise plan.",
+    "invitePlaceholder": "Example: TAMREENAK-DEMO",
+    "redeemButton": "Start Program",
+    "demoPatientButton": "Quick Demo — Demo Patient",
+    "invalidInvite": "This invite code is invalid or expired. Please request a fresh link from your doctor.",
+    "consentTitle": "Privacy & Consent",
+    "consentBody": "This app helps you follow your prescribed home exercises safely at your own pace.",
+    "acceptConsent": "I Agree & Start",
+    "signOut": "Sign out"
+  },
+  "plan": {
+    "doctorPrefix": "Doctor:",
+    "doctorReplyTitle": "Message from your doctor",
+    "startSession": "START",
+    "startPhase": "Start this section only",
+    "shortVersion": "Short version",
+    "exercisesCount": "{{count}} exercises",
+    "minutesLabel": "{{count}} min",
+    "noPlan": "No active sessions scheduled right now. Contact your doctor for updates.",
+    "phases": {
+      "wake_up": "Wake-up",
+      "warm_up": "Warm-up",
+      "main": "Main Workout",
+      "cool_down": "Cool-down"
+    }
+  },
+  "sheet": {
+    "tabVideo": "Video",
+    "tabMuscle": "Muscle",
+    "tabHowTo": "How to do",
+    "duration": "DURATION / DOSE",
+    "instructions": "INSTRUCTIONS",
+    "goal": "CLINICAL GOAL",
+    "focusArea": "FOCUS AREA",
+    "commonMistakes": "COMMON MISTAKES",
+    "breathingTips": "BREATHING TIPS",
+    "safetyNote": "SAFETY STOP",
+    "youtubeWatch": "Watch guided YouTube demonstration",
+    "youtubeUnverified": "No verified external video available right now",
+    "close": "CLOSE"
+  },
+  "player": {
+    "getReady": "GET READY",
+    "startNow": "Start Now",
+    "pause": "Pause",
+    "resume": "Resume",
+    "resumingIn": "Resuming in {{sec}}",
+    "prev": "Prev",
+    "next": "Next",
+    "rest": "Rest",
+    "upNext": "Up Next",
+    "add15s": "+15s",
+    "skipRest": "Skip Rest",
+    "switchSide": "Switch side",
+    "repOf": "Rep {{done}} of {{total}}",
+    "setOf": "Set {{done}} of {{total}}",
+    "painStop": "Stop — Pain or Numbness",
+    "finish": "Finish Session",
+    "detailsTrigger": "Instructions · Mistakes · Muscles",
+    "feedbackPrompt": "How did this exercise feel?",
+    "difficulty": {
+      "easy": "Easy",
+      "good": "Good",
+      "hard": "Hard",
+      "painful": "Painful"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back"
+  }
+}

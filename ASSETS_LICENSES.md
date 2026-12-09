@@ -1,17 +1,13 @@
 # Assets & Licenses (`ASSETS_LICENSES.md`)
 
-All visual assets, typography, and iconography in **Tamreenak (تمرينك)** are either original works authored for this project or permissive open-source packages bundled locally with zero third-party exercise artwork or external CDN requests.
+All visual assets, typography, and iconography in **Tamreenak (تمرينك)** are either original works authored for this project or permissive open-source packages bundled locally.
 
-| Asset / Package                                                                                                          | Source & License                                                                                   | Usage in Tamreenak                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `MotionFigure` SVG Rig & 16 Exercise Pose JSONs (`M1–M2`, `G1–G6`, `B1–B4`, `S1–S4`)                                     | Original work authored for Tamreenak (zero assets copied from PhysioCare posters or external apps) | Interactive biomechanical exercise demonstrations, start-pose ghost, active muscle highlights, and hold ring |
-| `MuscleDiagram` SVG Silhouettes                                                                                          | Original work authored for Tamreenak                                                               | Target muscle group visualization inside Exercise Detail Sheet                                               |
-| `public/icons/icon-192.svg`, `public/icons/icon-512.svg`, `public/icons/maskable-512.svg`, `public/manifest-favicon.svg` | Original geometric SVG icons authored for Tamreenak                                                | PWA manifest icons and browser favicon                                                                       |
-| `@fontsource/ibm-plex-sans-arabic`                                                                                       | SIL Open Font License (OFL 1.1), bundled locally via Fontsource                                    | Self-hosted Arabic UI & medical guidance typography (weights 400, 500, 600, 700)                             |
-| `@fontsource/ibm-plex-sans`                                                                                              | SIL Open Font License (OFL 1.1), bundled locally via Fontsource                                    | Self-hosted English UI & tabular numeric typography (weights 400, 500, 600, 700)                             |
-| `lucide-react`                                                                                                           | ISC License                                                                                        | Standard UI iconography (navigation, playback, alerts, settings)                                             |
-| Radix UI Primitives (`@radix-ui/react-*`)                                                                                | MIT License                                                                                        | Accessible Dialog, Sheet, Tabs, Slider, and Switch primitives                                                |
-
-## Medical Reference Text Provenance
-
-Arabic and English exercise instructions, breathing guidance, general tips, and red-flag stop alerts are derived strictly from the clinician-provided PhysioCare reference sheets (with obvious poster OCR typos corrected cleanly without altering clinical meaning). Unauthored goals and common-mistake lists are explicitly marked `TODO_THERAPIST_REVIEW` for clinician review.
+| Asset / Package | Source & License | Usage in Tamreenak |
+| --- | --- | --- |
+| `MotionFigure` SVG Rig & 16 Exercise Pose JSONs (`M1–M2`, `G1–G6`, `B1–B4`, `S1–S4`) | Original work authored for Tamreenak (zero external commercial artwork) | Interactive biomechanical exercise demonstrations, start/peak frames, hold cues |
+| `MuscleMap` & `react-body-highlighter` | MIT License (`react-body-highlighter@2.0.5`) + original deep-muscle overlays | Anterior/posterior target muscle highlights (`primary` / `secondary`) |
+| `apps/patient/public/icons/*` | Original geometric SVG icons authored for Tamreenak | PWA manifest icons and browser favicon |
+| `@fontsource/ibm-plex-sans-arabic` & `@fontsource/ibm-plex-sans` | SIL Open Font License (OFL 1.1), bundled locally | Self-hosted Arabic RTL and English LTR UI typography |
+| `lucide-react` | ISC License | Standard UI iconography |
+| Radix UI Primitives (`@radix-ui/react-*`) | MIT License | Accessible Dialog, Sheet, Tabs, Slider, and Switch primitives |
+| Zod (`zod`) | MIT License | Runtime API & schema validation |

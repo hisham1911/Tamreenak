@@ -5,3 +5,6 @@ playwright-report
 test-results
 .impeccable/live/sessions
 *.local
+*.sqlite
+*.sqlite-journal
+.vercel

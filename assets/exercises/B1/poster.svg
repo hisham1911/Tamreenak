@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="B1 Resistance Band Row">
+  <rect width="320" height="220" rx="16" fill="#F4F6F9" />
+  <line x1="147.5" y1="106.0" x2="147.5" y2="144.0" stroke="#64748B" stroke-width="10" stroke-linecap="round" />
+  <line x1="147.5" y1="144.0" x2="147.5" y2="182.0" stroke="#64748B" stroke-width="9" stroke-linecap="round" />
+  <line x1="147.5" y1="182.0" x2="160.5" y2="182.0" stroke="#475569" stroke-width="8" stroke-linecap="round" />
+  <line x1="148.0" y1="58.0" x2="139.1" y2="78.1" stroke="#64748B" stroke-width="8.5" stroke-linecap="round" />
+  <line x1="139.1" y1="78.1" x2="158.9" y2="80.2" stroke="#64748B" stroke-width="7.5" stroke-linecap="round" />
+  <line x1="146.0" y1="106.0" x2="146.0" y2="90.0" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
+  <line x1="146.0" y1="90.0" x2="146.0" y2="58.0" stroke="#1D5FD6" stroke-width="21" stroke-linecap="round" />
+  <line x1="144.5" y1="106.0" x2="144.5" y2="144.0" stroke="#1E293B" stroke-width="10" stroke-linecap="round" />
+  <line x1="144.5" y1="144.0" x2="144.5" y2="182.0" stroke="#334155" stroke-width="9" stroke-linecap="round" />
+  <line x1="144.5" y1="182.0" x2="157.5" y2="182.0" stroke="#334155" stroke-width="8" stroke-linecap="round" />
+  <line x1="144.0" y1="58.0" x2="135.8" y2="78.4" stroke="#1D5FD6" stroke-width="8.5" stroke-linecap="round" />
+  <line x1="135.8" y1="78.4" x2="155.6" y2="80.5" stroke="#334155" stroke-width="7.5" stroke-linecap="round" />
+  <line x1="146.0" y1="58.0" x2="146.0" y2="48.0" stroke="#334155" stroke-width="7" stroke-linecap="round" />
+  <circle cx="146.0" cy="38.6" r="11" fill="#334155" />
+  <line x1="158.9" y1="80.2" x2="286.0" y2="70.0" stroke="#22C55E" stroke-width="4.8181281216012355" stroke-linecap="round" />
+</svg>

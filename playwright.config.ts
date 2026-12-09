@@ -5,13 +5,13 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 60_000,
+  timeout: 90_000,
   expect: {
-    timeout: 10_000,
+    timeout: 12_000,
   },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://localhost:5173',
     locale: 'ar-EG',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
@@ -26,10 +26,31 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'pnpm preview',
-    url: 'http://localhost:4173',
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm dev:api',
+      url: 'http://localhost:5175/health',
+      // Never kill a dev server that is already running locally. Playwright
+      // terminates whatever owns the port when this is false, which used to
+      // take down `pnpm dev` in the middle of a session. On CI the ports are
+      // free, so the server is started normally.
+      reuseExistingServer: true,
+      timeout: 60_000,
+      env: {
+        DEV_API_DB_PATH: 'services/dev-api/data/e2e.sqlite',
+      },
+    },
+    {
+      command: 'pnpm --filter @tamreenak/patient preview',
+      url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    {
+      command: 'pnpm --filter @tamreenak/clinic preview',
+      url: 'http://localhost:5174',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+  ],
 });

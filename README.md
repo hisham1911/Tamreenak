@@ -1,75 +1,32 @@
 # تمرينك — Tamreenak
 
-**Tamreenak (تمرينك)** is an offline-first, Arabic-first (RTL) and English (LTR) physiotherapy home exercise adherence Progressive Web App (PWA) with a lazy-loaded desktop-first therapist portal.
+**Tamreenak (تمرينك)** is an Arabic-first (RTL) and English (LTR) physiotherapy home exercise adherence platform split into two isolated apps powered by shared packages and a zero-config local SQLite API:
 
----
+- **`apps/patient` (port `5173`, PWA):** Offline-capable home exercise plan, phased workouts (`wake_up -> warm_up -> main -> cool_down`), reference-aligned `ExerciseSheet` (`Video | Muscle | How to do`), anatomical front/back `MuscleMap` + focus chips, guided `SessionPlayer` (rich `Get Ready`, persistent bottom peek drawer with auto-pause & 3s resume countdown, `Rest` Up-Next preview), one-tap per-exercise feedback, progress tracking, and WhatsApp outreach.
+- **`apps/clinic` (port `5174`, Doctor Dashboard, non-PWA):** Patient roster, one-time invite/QR onboarding, 4-lane drag/keyboard phased builder with full prescription & live duration warnings, per-exercise analytics & pain sparklines, unified Inbox with patient-visible replies, configurable red-flag alerts, CSV/print export, Exercise Library (`16` reviewed core + `4` `draft` starter exercises) with media upload, and neutral Doctor/Clinic Settings synced live to the patient app.
+- **`services/dev-api` (port `5175`, `node:sqlite`):** Zero-config local HTTP API with strict role isolation (`patient` vs `clinician`), SQLite persistence, and static `/assets/exercises/*` serving.
 
-## Key Capabilities
+## Monorepo Workspace Layout
 
-- **Patient PWA (`/`):** Passwordless invite/QR onboarding, plain-language consent & medical disclaimer, optional 4-digit privacy PIN, Today plan (Morning In-Bed Routine & Daily Rehab Program), therapist-curated Short Version toggle for hard days, forgiving streak with weekly streak freeze, 3-tab Exercise Detail Sheet, 10-second post-session check-in, non-guilt skip reasons, pain trend chart, and illustrated iOS/Android install guide.
-- **Guided Full-Screen Session Player (`/play/:sessionId`):** 5s skippable Get Ready countdown, slow-tempo pacing with enforced 3-second hold rule (`5s` for Chin Tuck `G6`, `12s` for Stretches `S1–S4`), hard tempo ceiling preventing rushed manual taps, Arabic Web Speech / Web Audio tick fallback, vibration pulse, Screen Wake Lock, automatic `left_right` side switching, continuous resume persistence, and an always-visible calm **Stop / I feel pain** red-flag escalation with WhatsApp deep link.
-- **Original `MotionFigure` Vector Engine:** `< 5 KB` declarative JSON keyframes rendered via an original 11-segment React + SVG rig with start-pose ghost, active muscle highlights, directional arrow, hold countdown ring, dynamic elastic band tension, `prefers-reduced-motion` two-frame toggle, and therapist MP4/WebM video override.
-- **Lazy-Loaded Therapist Dashboard (`/therapist/*`):** Patient roster with adherence & red-flag triage, invite/QR generator, <3-minute program builder with reusable templates & next-phase progression, and bilingual exercise editor + video upload—kept completely outside the `< 200 KB` gzipped patient initial JS bundle.
-
----
-
-## Operating Modes
-
-### 1. Local Zero-Config Mode (`LocalIndexedDbRepository` — Default)
-
-Out of the box, if `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are unset, Tamreenak boots into `LocalIndexedDbRepository` backed by IndexedDB + `BroadcastChannel` and pre-seeded with:
-
-- All **16 reviewed exercises** (`M1–M2`, `G1–G6`, `B1–B4`, `S1–S4`)
-- Privacy-safe demo identities (`أحمد المنصور / Demo Patient`, `أ. علياء السيد — مركز فيزيو كير (تجريبي)`, `+201000000000`)
-- Active 2-session program (**Morning In-Bed Routine** & **Daily Rehab Program**) + 2 reusable templates
-- Demo invite token `TAMREENAK-DEMO` (`/invite/TAMREENAK-DEMO`)
-
-Everything runs 100% offline with zero backend dependencies.
-
-### 2. Supabase Cloud Mode (`SupabaseRepository`)
-
-When both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured, `src/repositories/index.ts` dynamically imports `SupabaseRepository`.
-
-#### Environment Variables
-
-| Variable                    | Scope                            | Description                                                                                        |
-| --------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `VITE_SUPABASE_URL`         | Client                           | Supabase project URL                                                                               |
-| `VITE_SUPABASE_ANON_KEY`    | Client                           | Supabase anonymous/public key                                                                      |
-| `VITE_VAPID_PUBLIC_KEY`     | Client (optional)                | Web Push VAPID public key (gracefully degrades to in-app/calendar/WhatsApp reminders when omitted) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Scripts / Edge Functions         | Service role key for seeding and Edge Functions                                                    |
-| `VAPID_PUBLIC_KEY`          | Edge Function (`send-reminders`) | VAPID public key                                                                                   |
-| `VAPID_PRIVATE_KEY`         | Edge Function (`send-reminders`) | VAPID private key                                                                                  |
-| `VAPID_SUBJECT`             | Edge Function (`send-reminders`) | Contact URI (e.g. `mailto:clinic@example.com`)                                                     |
-
-#### Schema Migration & Seeding
-
-1. Apply `supabase/migrations/001_initial_schema_and_rls.sql` to your Supabase Postgres instance (creates all tables, RLS helper functions, strict per-patient/per-therapist RLS policies, and the `exercise-videos` storage bucket).
-2. Seed the 16 exercises, demo therapist/patient, templates, and active program idempotently using either:
-   - SQL: `supabase/seed.sql`
-   - TypeScript script: `npx tsx scripts/seed-supabase.ts` (requires `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`)
-3. Deploy Edge Functions:
-   - `supabase/functions/redeem-invite/index.ts` (rate-limited SHA-256 invite token redemption + magic-link OTP session)
-   - `supabase/functions/send-reminders/index.ts` (15-minute cron dispatch respecting quiet hours, max 2 notifications/day/session, plus `missed_3_days` and `high_pain_twice` red-flag detection)
-
----
-
-## Authoring Exercises & Reviewing Poses
-
-1. Open `/dev/pose-editor` to tune the 11-segment `RigPose` keyframes (`start`, `mid`, `peak`, `hold`, `return`), active muscles, props, directional arrow, and elastic band attachments. Verify the JSON stays strictly `< 5120` bytes (`5 KB`).
-2. Open `/dev/contact-sheet` to visually inspect start vs. peak frames across all 16 catalog exercises, verify anatomical checks (`G5` straight bridge line, `M1` knees together with flat shoulders, `G4` level Bird Dog extension), and confirm `reviewed` status before publishing.
-3. Unauthored medical fields (such as stretch/morning-routine goals and common mistakes, or Morning Routine `target_minutes: 5` total vs. per-exercise duration) are marked `TODO_THERAPIST_REVIEW` for clinician review in `/therapist/library` and `/therapist/programs`.
-
----
+- `apps/patient` — `@tamreenak/patient` (Patient PWA, port `5173`)
+- `apps/clinic` — `@tamreenak/clinic` (Doctor Dashboard, port `5174`, non-PWA)
+- `packages/core` — `@tamreenak/core` (types, Zod schemas, phased sorting/validation, duration estimator, formatters, repository contracts)
+- `packages/content` — `@tamreenak/content` (seeded exercises, 16 verified clinical dossiers `dossiers/{CODE}.md`, `researchCatalog.ts`, clinical guidance, muscle zones, rig poses)
+- `packages/ui` — `@tamreenak/ui` (design tokens, accessible Radix UI primitives, `MotionFigure`, `MuscleMap`, `ExerciseMedia`)
+- `packages/media-tools` — `@tamreenak/media-tools` (`media:status` and `ffmpeg` `media:import` CLI)
+- `services/dev-api` — `@tamreenak/dev-api` (Node `node:sqlite` API server, port `5175`)
+- `media-prompts/` — Consistent style bible (`00-character-and-style-bible.md`), 16 per-exercise visual generation prompt files, and `INDEX.md`
 
 ## Canonical Commands
 
-| Command             | Purpose                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`          | Start Vite development server                                                                                             |
-| `pnpm typecheck`    | Run strict TypeScript check (`tsc --noEmit`, `noUncheckedIndexedAccess`, zero `any`)                                      |
-| `pnpm lint`         | Run ESLint flat config (`zero any`, React Hooks rules)                                                                    |
-| `pnpm format:check` | Verify Prettier formatting                                                                                                |
-| `pnpm test:run`     | Run Vitest unit & repository contract tests                                                                               |
-| `pnpm build`        | Build production PWA (`dist/sw.js`, `dist/manifest.webmanifest`) and enforce `< 200 KB` gzipped patient initial JS budget |
-| `pnpm test:e2e`     | Run Playwright E2E + `@axe-core/playwright` accessibility + screenshot suites against `vite preview --port 4173`          |
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Run `dev-api` (:5175), `apps/patient` (:5173), and `apps/clinic` (:5174) concurrently |
+| `pnpm check:naming` | Verify neutral naming guard across all workspace files |
+| `pnpm typecheck` | Run `tsc --noEmit` across all 7 workspace projects |
+| `pnpm lint` | Run ESLint flat config and neutral naming guard |
+| `pnpm test:run` | Run Vitest unit, catalog, media CLI, and dev-api auth-isolation tests |
+| `pnpm build` | Build all packages and apps + run `check-bundle-isolation.mjs` (`< 200 KB` gzipped patient initial JS) |
+| `pnpm test:e2e` | Run Playwright E2E + `@axe-core/playwright` + Workbox offline tests across both preview apps |
+| `pnpm media:status` | Report multi-tier media asset coverage across all exercises |
+| `pnpm media:import <file> --code <CODE>` | Normalize and transcode video/frame assets via `ffmpeg` |

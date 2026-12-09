@@ -1,0 +1,24 @@
+{
+  "name": "@tamreenak/media-tools",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "media:status": "node --no-warnings ./src/cli.ts status",
+    "media:import": "node --no-warnings ./src/cli.ts import",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tamreenak/content": "workspace:*",
+    "@tamreenak/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2"
+  }
+}
