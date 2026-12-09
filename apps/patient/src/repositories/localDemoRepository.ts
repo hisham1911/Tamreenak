@@ -27,9 +27,7 @@ import {
 
 const DEMO_SESSION_KEY = 'tamreenak:patient:demo:session';
 const DEMO_STATE_KEY = 'tamreenak:patient:demo:state';
-const DEMO_ATTEMPTS_KEY = 'tamreenak:patient:demo:attempts';
 const DEMO_SESSION_TOKEN = 'demo-local-session';
-const MAX_FAILED_ATTEMPTS = 10;
 
 interface DemoState {
   patient: Patient;
@@ -90,11 +88,6 @@ function removeKey(key: string): void {
   } catch {
     // Ignore storage failures.
   }
-}
-
-function readFailedAttempts(): number {
-  const value = readJson<number>(DEMO_ATTEMPTS_KEY);
-  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 function loadState(): DemoState {
@@ -180,16 +173,10 @@ export class LocalDemoRepository implements PatientRepository {
     const cleaned = token.trim();
     if (!cleaned) throw new Error('Missing invite token');
 
-    if (readFailedAttempts() >= MAX_FAILED_ATTEMPTS) {
-      throw new Error('TOO_MANY_ATTEMPTS');
-    }
-
     if (cleaned.toUpperCase() !== DEMO_INVITE_CODE.toUpperCase()) {
-      writeJson(DEMO_ATTEMPTS_KEY, readFailedAttempts() + 1);
       throw new Error('Invite token not found');
     }
 
-    writeJson(DEMO_ATTEMPTS_KEY, 0);
     const session: PatientAuthSession = {
       token: DEMO_SESSION_TOKEN,
       role: 'patient',
@@ -353,6 +340,5 @@ export class LocalDemoRepository implements PatientRepository {
     this.state = createInitialState();
     this.persist();
     this.setStoredSession(null);
-    removeKey(DEMO_ATTEMPTS_KEY);
   }
 }
