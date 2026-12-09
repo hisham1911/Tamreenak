@@ -70,7 +70,7 @@ export interface SaveExerciseLogInput {
  * Contains ZERO clinician-management or cross-patient methods.
  */
 export interface PatientRepository {
-  readonly mode: 'dev-api' | 'supabase';
+  readonly mode: 'dev-api' | 'supabase' | 'demo-local';
   getStoredSession(): PatientAuthSession | null;
   redeemInvite(
     token: string,

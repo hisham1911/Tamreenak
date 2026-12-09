@@ -17,6 +17,7 @@
     "invitePlaceholder": "Example: TAMREENAK-DEMO",
     "redeemButton": "Start Program",
     "demoPatientButton": "Quick Demo — Demo Patient",
+    "demoLocalNotice": "Demo build: your data stays in this browser only and is never sent to a server.",
     "invalidInvite": "This invite code is invalid or expired. Please request a fresh link from your doctor.",
     "consentTitle": "Privacy & Consent",
     "consentBody": "This app helps you follow your prescribed home exercises safely at your own pace.",

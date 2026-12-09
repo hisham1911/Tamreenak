@@ -30,3 +30,12 @@
 | `pnpm test:e2e` | Run Playwright E2E + `@axe-core/playwright` + Workbox offline tests across both preview apps |
 | `pnpm media:status` | Report multi-tier media asset coverage across all exercises |
 | `pnpm media:import <file> --code <CODE>` | Normalize and transcode video/frame assets via `ffmpeg` |
+
+## Demo Deployment (No Backend)
+
+Production builds of `apps/patient` without `VITE_API_BASE_URL` run entirely in the browser: the app seeds the demo patient and program from `@tamreenak/content`, stores consent, preferences, and session logs in `localStorage`, and shows a demo notice on the invite screen. No `services/dev-api` process is required.
+
+- **Patient demo invite code:** `TAMREENAK-DEMO` (also available through the **Quick Demo** button).
+- **Clinic demo credentials (local `pnpm dev` only):** `doctor@demo.local` / `demo1234`.
+
+To point a production build at a real API instead, set `VITE_API_BASE_URL` before building.

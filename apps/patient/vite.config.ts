@@ -97,7 +97,6 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': { target: API_ORIGIN, changeOrigin: true },
-      '/assets/exercises': { target: API_ORIGIN, changeOrigin: true },
     },
   },
   build: {

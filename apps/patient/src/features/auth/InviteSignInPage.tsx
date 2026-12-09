@@ -7,6 +7,7 @@ import { DEMO_INVITE_CODE } from '@tamreenak/content';
 import { Button } from '@tamreenak/ui';
 import { DisclaimerBanner } from '@/components/DisclaimerBanner';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { isLocalDemoMode } from '@/repositories';
 import { useSessionAuth } from './useSessionAuth';
 
 const inFlightTokenRedemptions = new Map<string, Promise<unknown>>();
@@ -187,7 +188,7 @@ export function InviteSignInPage() {
             </Button>
           </form>
 
-          {import.meta.env.DEV ? (
+          {isLocalDemoMode || import.meta.env.DEV ? (
             <div className="border-t border-border pt-4 space-y-2.5">
               <Button
                 variant="secondary"
@@ -203,6 +204,9 @@ export function InviteSignInPage() {
               <p className="text-center text-[0.8rem] text-muted" dir="ltr">
                 Demo code: {DEMO_INVITE_CODE}
               </p>
+              {isLocalDemoMode ? (
+                <p className="text-center text-[0.8rem] text-muted">{t('auth.demoLocalNotice')}</p>
+              ) : null}
             </div>
           ) : null}
         </section>
