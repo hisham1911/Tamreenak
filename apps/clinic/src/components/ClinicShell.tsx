@@ -5,7 +5,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import type { ClinicianProfile, Locale } from '@tamreenak/core';
 import { Badge, Button } from '@tamreenak/ui';
 import i18n, { applyClinicDirection } from '@/i18n';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
 
 export interface ClinicShellProps {
   profile: ClinicianProfile;

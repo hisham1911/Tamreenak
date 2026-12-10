@@ -16,7 +16,16 @@ import type {
 } from '@tamreenak/core';
 import { PHASE_LABELS } from '@tamreenak/core';
 import { Badge, Button, Sheet, Tabs } from '@tamreenak/ui';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
+
+const PATIENT_APP_URL =
+  !import.meta.env.DEV && typeof window !== 'undefined'
+    ? window.location.origin
+    : 'http://localhost:5173';
+
+function buildInviteLink(token: string): string {
+  return `${PATIENT_APP_URL}/invite/${token}`;
+}
 
 interface PatientDetailData {
   patient: Patient;
@@ -70,7 +79,7 @@ export function PatientDetailPage({ profile }: { profile: ClinicianProfile }) {
       detail.invites.find((inv) => !inv.revoked_at && inv.preview_token)?.preview_token ?? null;
     setLatestToken(activeToken);
     if (activeToken) {
-      const inviteLink = `http://localhost:5173/invite/${activeToken}`;
+      const inviteLink = buildInviteLink(activeToken);
       QRCode.toDataURL(inviteLink, { width: 160, margin: 1 })
         .then(setQrUrl)
         .catch(() => {});
@@ -203,9 +212,7 @@ export function PatientDetailPage({ profile }: { profile: ClinicianProfile }) {
                   <Button
                     variant="secondary"
                     onClick={() =>
-                      void navigator.clipboard?.writeText(
-                        `http://localhost:5173/invite/${latestToken}`,
-                      )
+                      void navigator.clipboard?.writeText(buildInviteLink(latestToken))
                     }
                   >
                     <Copy className="h-4 w-4" aria-hidden="true" />

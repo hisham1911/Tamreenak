@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ClinicianNote, ClinicianProfile, PatientSummary } from '@tamreenak/core';
 import { Badge, Button } from '@tamreenak/ui';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
 
 export function InboxPage({ profile }: { profile: ClinicianProfile }) {
   const isEn = profile.locale === 'en';

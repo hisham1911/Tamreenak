@@ -124,7 +124,7 @@ export interface SaveProgramPlanInput {
  * Strictly clinician-scoped repository contract for `apps/clinic`.
  */
 export interface ClinicRepository {
-  readonly mode: 'dev-api' | 'supabase';
+  readonly mode: 'dev-api' | 'supabase' | 'demo-local';
   getStoredSession(): ClinicianAuthSession | null;
   signInWithEmail(email: string, password: string): Promise<ClinicianAuthSession>;
   signInWithDemoMagicLink(): Promise<ClinicianAuthSession>;
@@ -168,6 +168,7 @@ export interface ClinicRepository {
     exercise_id?: string | null;
     patient_note?: string | null;
     body: string;
+    visible_to_patient?: boolean;
   }): Promise<ClinicianNote>;
   markNoteReviewed(noteId: string): Promise<ClinicianNote>;
   updateAlertSettings(settings: AlertSettings): Promise<AlertSettings>;

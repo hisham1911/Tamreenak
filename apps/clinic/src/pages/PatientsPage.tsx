@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { ClinicianProfile, PatientSummary } from '@tamreenak/core';
 import { Badge, Button, Dialog, EmptyState } from '@tamreenak/ui';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
 
 export function PatientsPage({ profile }: { profile: ClinicianProfile }) {
   const { t } = useTranslation();

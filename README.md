@@ -33,9 +33,14 @@
 
 ## Demo Deployment (No Backend)
 
-Production builds of `apps/patient` without `VITE_API_BASE_URL` run entirely in the browser: the app seeds the demo patient and program from `@tamreenak/content`, stores consent, preferences, and session logs in `localStorage`, and shows a demo notice on the invite screen. No `services/dev-api` process is required.
+Production builds without `VITE_API_BASE_URL` run entirely in the browser. Both apps seed their demo data from `@tamreenak/content` and persist changes in `localStorage`, so no `services/dev-api` process is required.
 
-- **Patient demo invite code:** `TAMREENAK-DEMO` (also available through the **Quick Demo** button).
-- **Clinic demo credentials (local `pnpm dev` only):** `doctor@demo.local` / `demo1234`.
+- **Patient demo:** `TAMREENAK-DEMO` (also available through the **Quick Demo** button).
+- **Clinic demo:** `doctor@demo.local` / `demo1234` (also available through the **Quick Demo** button).
+- **Deployed paths:** the patient app at `/` and the clinic dashboard at `/clinic`.
+
+`node scripts/build-demo.mjs` builds the patient app, builds the clinic app with `base: '/clinic/'`, and copies the clinic output into `apps/patient/dist/clinic`. `vercel.json` uses that script and rewrites `/clinic/*` to the clinic entry point.
+
+To reset demo data, clear the browser keys that start with `tamreenak:patient:demo:` and `tamreenak:clinic:demo:`.
 
 To point a production build at a real API instead, set `VITE_API_BASE_URL` before building.

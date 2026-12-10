@@ -3,7 +3,7 @@ import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import type { ClinicianProfile, Exercise, SessionPhase } from '@tamreenak/core';
 import { PHASE_LABELS, SESSION_PHASES } from '@tamreenak/core';
 import { Badge, Button, ExerciseMedia, MuscleMap, Sheet } from '@tamreenak/ui';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
 
 export function LibraryPage({ profile }: { profile: ClinicianProfile }) {
   const isEn = profile.locale === 'en';

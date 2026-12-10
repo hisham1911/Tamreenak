@@ -27,7 +27,7 @@ import {
   sortPlanItemsByPhase,
 } from '@tamreenak/core';
 import { Badge, Button, Dialog } from '@tamreenak/ui';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
 
 interface DraftItem {
   localKey: string;

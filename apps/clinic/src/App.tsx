@@ -9,9 +9,10 @@ import { PatientDetailPage } from '@/pages/PatientDetailPage';
 import { PatientsPage } from '@/pages/PatientsPage';
 import { PlansPage } from '@/pages/PlansPage';
 import { SettingsPage } from '@/pages/SettingsPage';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository } from '@/repositories';
 
 export function App() {
+  const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '');
   const [profile, setProfile] = useState<ClinicianProfile | null>(
     () => clinicRepository.getStoredSession()?.clinician ?? null,
   );
@@ -40,7 +41,7 @@ export function App() {
   };
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename || undefined}>
       <Routes>
         <Route path="/login" element={<LoginPage onAuthenticated={syncProfile} />} />
         <Route

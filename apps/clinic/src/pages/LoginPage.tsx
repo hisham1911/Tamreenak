@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DEMO_CLINICIAN_EMAIL } from '@tamreenak/content';
 import { Button } from '@tamreenak/ui';
-import { clinicRepository } from '@/repositories/httpClinicRepository';
+import { clinicRepository, isLocalDemoMode } from '@/repositories';
 
 export interface LoginPageProps {
   onAuthenticated: () => void;
@@ -106,8 +106,8 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
           </Button>
         </form>
 
-        {import.meta.env.DEV ? (
-          <div className="border-t border-border pt-4">
+        {import.meta.env.DEV || isLocalDemoMode ? (
+          <div className="border-t border-border pt-4 space-y-2">
             <Button
               variant="secondary"
               size="lg"
@@ -119,6 +119,13 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>{t('auth.demoLogin')}</span>
             </Button>
+            {isLocalDemoMode ? (
+              <p className="text-center text-[0.8rem] text-muted">
+                {isEn
+                  ? 'Demo data is stored in this browser only. Sign in with doctor@demo.local / demo1234.'
+                  : 'بيانات التجربة محفوظة في هذا المتصفح فقط. الدخول: doctor@demo.local / demo1234'}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </section>

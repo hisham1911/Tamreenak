@@ -6,7 +6,15 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const API_ORIGIN = process.env.VITE_API_ORIGIN ?? 'http://localhost:5175';
 
+function normalizeBase(value: string): string {
+  const withLeading = value.startsWith('/') ? value : `/${value}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
+const CLINIC_BASE = normalizeBase(process.env.VITE_CLINIC_BASE ?? '/');
+
 export default defineConfig({
+  base: CLINIC_BASE,
   plugins: [react()],
   resolve: {
     alias: {
